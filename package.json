@@ -53,5 +53,6 @@
       "prisma",
       "@prisma/engines"
     ]
-  }
+  },
+  "packageManager": "pnpm@9.12.0"
 }
