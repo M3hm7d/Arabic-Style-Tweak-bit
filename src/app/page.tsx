@@ -1,13 +1,12 @@
-
+// /src/app/page.tsx
 "use client";
 
 import React, { useMemo, useReducer, useState } from "react";
 import { motion } from "framer-motion";
 import {
-  ShieldCheck, Lock, Cpu, Network, Scan, GaugeCircle, Wrench, Mail, Phone, Building2,
-  ChevronRight, Check, Loader2, Github, Settings, Menu, X, CreditCard, Calendar, Globe, ListChecks, ClipboardList,
+  ShieldCheck, Lock, Cpu, Scan, GaugeCircle, Wrench, Github, Menu, X, CreditCard, Calendar, ListChecks, ClipboardList,
 } from "lucide-react";
-import { v4 as uuid } from "uuid";
+import { Mail, Phone, Instagram } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,9 +20,8 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Switch } from "@/components/ui/switch";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Separator } from "@/components/ui/separator";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 
-export type PentestType = "web" | "api" | "mobile" | "external-network" | "internal-network";
+export type PentestType = "web" | "api"  | "external-network" | "internal-network";
 export type Compliance = "none" | "iso27001" | "pci-dss" | "nist" | "soc2";
 
 export interface PentestRequest {
@@ -72,31 +70,35 @@ function reducer(state: AppState, action: Action): AppState {
     default: return state;
   }
 }
-const initialState: AppState = { pentestQueue: [], deviceQueue: [], themeDark: true };
+const initialState: AppState = { pentestQueue: [], deviceQueue: [], themeDark: false };
 
 const fade = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.35 } } };
-const gradientClass = "bg-[radial-gradient(80%_80%_at_50%_0%,#0a0f1c_0%,#05070c_40%,#02040a_90%)]";
+const gradientClass = "bg-[radial-gradient(80%_80%_at_50%_0%,#ffffff_0%,#f8fafc_50%,#f1f5f9_100%)]";
 
 export default function TweakBitPage() {
   const [state, dispatch] = useReducer(reducer, initialState);
   const [navOpen, setNavOpen] = useState(false);
 
   return (
-    <div className={`min-h-screen ${gradientClass} text-white`}>
-      <Header themeDark={state.themeDark} onToggleTheme={() => dispatch({ type: "TOGGLE_THEME" })} onToggleNav={() => setNavOpen(v => !v)} navOpen={navOpen} />
+    <div dir="rtl" lang="ar" className={`min-h-screen ${gradientClass} text-slate-900`}>
+      <Header
+        themeDark={state.themeDark}
+        onToggleTheme={() => dispatch({ type: "TOGGLE_THEME" })}
+        onToggleNav={() => setNavOpen(v => !v)}
+        navOpen={navOpen}
+      />
 
-      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-24">
+      <main className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pb-24 text-right">
         <Hero />
 
-        <Section title="our services" subtitle="boost | secure | tweak">
+        <Section title="خدماتنا" subtitle="تعزيز | حماية | تحسين">
           <ServicesGrid />
         </Section>
 
         <Tabs defaultValue="pentest" className="mt-10">
-          <TabsList className="grid grid-cols-3 sm:w-[520px]">
-            <TabsTrigger value="pentest" className="capitalize">web & network pentest</TabsTrigger>
-            <TabsTrigger value="network" className="capitalize">network audit</TabsTrigger>
-            <TabsTrigger value="pc" className="capitalize">pc tweaks & hardware</TabsTrigger>
+          <TabsList className="grid grid-cols-2 sm:w-[520px]">
+            <TabsTrigger value="pentest" className="capitalize">اختبار اختراق الويب والشبكات</TabsTrigger>
+            <TabsTrigger value="pc" className="capitalize">تحسينات الحاسوب والأجهزة</TabsTrigger>
           </TabsList>
 
           <TabsContent value="pentest" className="mt-6">
@@ -110,24 +112,20 @@ export default function TweakBitPage() {
           </TabsContent>
         </Tabs>
 
-        <Section title="pricing" subtitle="transparent tiers with deliverables">
+        <Section title="التسعير" subtitle="خطط واضحة مع مخرجات محددة">
           <PricingCards />
         </Section>
 
-        <Section title="why tweakbit" subtitle="engineering-first, report-driven, and privacy-centric">
+        <Section title="لماذا TweakBit" subtitle="منهج هندسي أولًا، تقارير مفصلة، وخصوصية أولًا">
           <WhyUs />
         </Section>
 
-        <Section title="faq" subtitle="quick answers">
+        <Section title="الأسئلة الشائعة" subtitle="إجابات سريعة">
           <Faq />
         </Section>
 
-        <Section title="inbox" subtitle="recent requests (local preview)">
-          <Inbox pentests={state.pentestQueue} devices={state.deviceQueue} />
-        </Section>
-
-        <Section title="get in touch" subtitle="we respond within 1 business day">
-          <ContactBlock />
+        <Section title="تواصل معنا" subtitle="لأي استفسار أو طلب عرض سعر">
+          <ContactUs />
         </Section>
       </main>
 
@@ -137,58 +135,73 @@ export default function TweakBitPage() {
 }
 
 function Header({ themeDark, onToggleTheme, onToggleNav, navOpen }: { themeDark: boolean; onToggleTheme: () => void; onToggleNav: () => void; navOpen: boolean }) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loggingIn, setLoggingIn] = useState(false);
+
+  async function handleLogin() {
+    try {
+      setLoggingIn(true);
+      const r = await fetch("/api/login", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j?.error || `login failed (${r.status})`);
+      }
+      window.location.href = "/portal";
+    } catch (e: any) {
+      alert(e?.message || "login failed");
+    } finally {
+      setLoggingIn(false);
+    }
+  }
+
   return (
-    <header className="sticky top-0 z-40 border-b border-white/10 bg-black/40 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/70 backdrop-blur supports-[backdrop-filter]:bg-white/60">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex h-16 items-center justify-between">
           <div className="flex items-center gap-2">
             <div className="relative">
-              <div className="absolute inset-0 blur-xl bg-gradient-to-br from-sky-500/30 to-blue-400/30 rounded-full" />
-              <ShieldCheck className="relative size-8 text-sky-400" />
+              <div className="absolute inset-0 blur-xl bg-gradient-to-br from-sky-400/20 to-blue-400/20 rounded-full" />
+              <ShieldCheck className="relative size-8 text-sky-600" />
             </div>
             <span className="font-semibold tracking-wide">TweakBit</span>
-            <Badge className="ml-2 bg-red-500/20 text-red-300">secure</Badge>
-            <Badge className="ml-1 bg-blue-500/20 text-blue-200">boost</Badge>
+            <Badge className="mr-1 bg-red-100 text-red-700">حماية</Badge>
+            <Badge className="bg-blue-100 text-blue-700">تعزيز</Badge>
           </div>
 
-          <nav className="hidden md:flex items-center gap-6 text-sm text-white/80">
-            <a href="#services" className="hover:text-white">Services</a>
-            <a href="#pricing" className="hover:text-white">Pricing</a>
-            <a href="#contact" className="hover:text-white">Contact</a>
-            <a href="#faq" className="hover:text-white">FAQ</a>
-            <a href="#inbox" className="hover:text-white">Inbox</a>
+          <nav className="hidden md:flex items-center gap-6 text-sm text-slate-600">
+            <a href="#services" className="hover:text-slate-900">الخدمات</a>
+            <a href="#pricing" className="hover:text-slate-900">التسعير</a>
+            <a href="#faq" className="hover:text-slate-900">الأسئلة الشائعة</a>
           </nav>
 
           <div className="flex items-center gap-2">
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger asChild>
-                  <Button variant="ghost" className="text-white/70" onClick={onToggleTheme}>
-                    <Settings className="mr-2 size-4" /> Theme
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent>toggle dark / darker</TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-
             <Dialog>
               <DialogTrigger asChild>
                 <Button className="bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">
-                  <Lock className="mr-2 size-4" /> Client Login
+                  <Lock className="ml-2 size-4" /> دخول العملاء
                 </Button>
               </DialogTrigger>
-              <DialogContent className="bg-zinc-950 border-white/10 text-white">
+              <DialogContent className="bg-white border-slate-200 text-slate-900">
                 <DialogHeader>
-                  <DialogTitle>client portal</DialogTitle>
-                  <DialogDescription>temporary preview login (no backend)</DialogDescription>
+                  <DialogTitle>بوابة العملاء</DialogTitle>
+                  <DialogDescription>سجّل الدخول ببياناتك</DialogDescription>
                 </DialogHeader>
-                <div className="grid gap-4 pt-2">
-                  <Label htmlFor="email">email</Label>
-                  <Input id="email" placeholder="you@company.com" />
-                  <Label htmlFor="password">password</Label>
-                  <Input id="password" type="password" placeholder="••••••••" />
-                  <Button className="mt-2 bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">
-                    <Lock className="mr-2 size-4" /> sign in
+                <div className="grid gap-4 pt-2 text-right">
+                  <Label htmlFor="email" className="text-slate-700">البريد الإلكتروني</Label>
+                  <Input id="email" placeholder="you@company.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+                  <Label htmlFor="password" className="text-slate-700">كلمة المرور</Label>
+                  <Input id="password" type="password" placeholder="••••••••" value={password} onChange={(e) => setPassword(e.target.value)} />
+                  <Button
+                    className="mt-2 bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold"
+                    onClick={handleLogin}
+                    disabled={loggingIn || !email || !password}
+                  >
+                    {loggingIn ? <Loader className="mr-2" /> : <Lock className="ml-2 size-4" />} تسجيل الدخول
                   </Button>
                 </div>
               </DialogContent>
@@ -201,12 +214,10 @@ function Header({ themeDark, onToggleTheme, onToggleNav, navOpen }: { themeDark:
         </div>
 
         {navOpen && (
-          <div className="md:hidden grid grid-cols-2 gap-4 pb-4 text-sm text-white/80">
-            <a href="#services" className="hover:text-white">Services</a>
-            <a href="#pricing" className="hover:text-white">Pricing</a>
-            <a href="#contact" className="hover:text-white">Contact</a>
-            <a href="#faq" className="hover:text-white">FAQ</a>
-            <a href="#inbox" className="hover:text-white">Inbox</a>
+          <div className="md:hidden grid grid-cols-2 gap-4 pb-4 text-sm text-slate-600 text-right">
+            <a href="#services" className="hover:text-slate-900">الخدمات</a>
+            <a href="#pricing" className="hover:text-slate-900">التسعير</a>
+            <a href="#faq" className="hover:text-slate-900">الأسئلة الشائعة</a>
           </div>
         )}
       </div>
@@ -214,33 +225,35 @@ function Header({ themeDark, onToggleTheme, onToggleNav, navOpen }: { themeDark:
   );
 }
 
+function Loader({ className = "" }: { className?: string }) {
+  return <svg className={`size-4 animate-spin ${className}`} viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+    <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z"></path>
+  </svg>;
+}
+
 function Hero() {
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0 -z-10 opacity-40">
-        <div className="absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-gradient-to-b from-sky-500/40 to-blue-400/30 blur-3xl" />
+        <div className="absolute -top-24 right-1/2 h-64 w-64 translate-x-1/2 rounded-full bg-gradient-to-b from-sky-400/30 to-blue-400/20 blur-3xl" />
       </div>
 
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-16">
         <motion.div variants={fade} initial="hidden" animate="show" className="text-center">
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80">
-            <Lightning /> <span>boost</span> <span className="opacity-50">•</span> <Lock className="size-3" /> <span>secure</span> <span className="opacity-50">•</span> <Wrench className="size-3" /> <span>tweak</span>
+          <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3 py-1 text-xs text-slate-600">
+            <Lightning /> <span>تعزيز</span> <span className="opacity-50">•</span> <Lock className="size-3" /> <span>حماية</span> <span className="opacity-50">•</span> <Wrench className="size-3" /> <span>تحسين</span>
           </div>
           <h1 className="mt-4 text-3xl sm:text-5xl md:text-6xl font-semibold leading-tight">
-            TweakBit: <span className="text-sky-400">Web & Network Pentesting</span> + <span className="text-blue-300">PC Tweaks</span>
+            TweakBit: <span className="text-sky-600">اختبارات اختراق الويب والشبكات</span> + <span className="text-blue-600">تحسين أداء الحواسيب</span>
           </h1>
-          <p className="mt-4 text-white/70 max-w-2xl mx-auto">
-            engineering-first security assessments and performance tuning. from web/app/api pentests to network audits and hardware-level optimizations — one portal.
+          <p className="mt-4 text-slate-600 max-w-2xl mx-auto">
+            التخزين والحوسبه السحابية ب استخدام تقنيات AWS
           </p>
           <div className="mt-6 flex flex-col sm:flex-row gap-3 justify-center">
             <a href="#services">
               <Button size="lg" className="bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">
-                <Scan className="mr-2 size-5" /> Explore Services
-              </Button>
-            </a>
-            <a href="#contact">
-              <Button size="lg" variant="outline" className="border-white/20 text-white/90 hover:bg-white/10">
-                <Mail className="mr-2 size-5" /> Get a Quote
+                <Scan className="ml-2 size-5" /> استعرض الخدمات
               </Button>
             </a>
           </div>
@@ -252,7 +265,7 @@ function Hero() {
 
 function Lightning() {
   return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-yellow-300">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="text-yellow-500">
       <path d="M13 2L3 14h7l-1 8L21 10h-7l-1-8z" fill="currentColor" />
     </svg>
   );
@@ -263,9 +276,9 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
   return (
     <section id={anchor} className="scroll-mt-20 mt-12">
       <div className="flex items-end justify-between">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-semibold capitalize">{title}</h2>
-          {subtitle && <p className="text-sm text-white/60">{subtitle}</p>}
+        <div className="w-full text-right">
+          <h2 className="text-xl sm:text-2xl font-semibold">{title}</h2>
+          {subtitle && <p className="text-sm text-slate-500">{subtitle}</p>}
         </div>
       </div>
       <div className="mt-6">{children}</div>
@@ -275,27 +288,26 @@ function Section({ title, subtitle, children }: { title: string; subtitle?: stri
 
 function ServicesGrid() {
   const services = [
-    { title: "Web Application Pentest", icon: <ShieldCheck className="size-5" />, desc: "owasp top 10 • sdlc code review • authenticated & unauthenticated flows • report with cvss and fixes", pills: ["OWASP", "CVSS", "Report"] },
-    { title: "API / Mobile Pentest", icon: <ClipboardList className="size-5" />, desc: "rest/graphql • oauth • jwt • device interception & mitm • mobile app attack surface", pills: ["OAuth", "JWT", "Mobile"] },
-    { title: "Network Audit", icon: <Network className="size-5" />, desc: "external perimeter • internal lateral movement • ad misconfig • hardening plan", pills: ["AD", "Perimeter", "Hardening"] },
-    { title: "PC Tweaks & Hardware", icon: <Cpu className="size-5" />, desc: "hardware diagnostics • thermal & power tuning • windows debloat • driver & bios sanity checks", pills: ["Thermals", "Drivers", "Power"] },
+    { title: "اختبار اختراق تطبيقات الويب والشبكات", icon: <ShieldCheck className="size-5" />, desc: "OWASP Top 10 • مراجعة كود ضمن SDLC • تدفقات دخول وخروج موثّقة وغير موثّقة • تقرير مع CVSS وحلول مقترحة", pills: ["OWASP", "CVSS", "تقرير"] },
+    { title: "الحوسبه والتخزين السحابي بأستخدام تقنيات من AWS", icon: <ClipboardList className="size-5" />, desc: "EC2 Instances • S3 Buckets", pills: ["EC2", "S3", "AWS"] },
+    { title: "تحسينات الحاسوب والعتاد", icon: <Cpu className="size-5" />, desc: "تشخيص العتاد • ضبط الحرارة والطاقة • إزالة نفخة ويندوز • فحص المشغلات وBIOS", pills: ["حرارة", "تعريفات", "طاقة"] },
   ];
 
   return (
     <div id="services" className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
       {services.map((s) => (
-        <Card key={s.title} className="bg-white/5 border-white/10">
+        <Card key={s.title} className="bg-white border border-slate-200">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-white/90">
-              <span className="rounded-xl bg-gradient-to-r from-sky-500/20 to-blue-400/20 p-2 text-sky-300">{s.icon}</span>
+            <CardTitle className="flex items-center gap-2 justify-end">
               {s.title}
+              <span className="rounded-xl bg-gradient-to-r from-sky-100 to-blue-100 p-2 text-sky-600">{s.icon}</span>
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-sm text-white/70">
+          <CardContent className="text-sm text-slate-600">
             <p>{s.desc}</p>
-            <div className="mt-3 flex flex-wrap gap-2">
+            <div className="mt-3 flex flex-wrap gap-2 justify-end">
               {s.pills.map((p) => (
-                <Badge key={p} className="bg-white/10 text-white/70">{p}</Badge>
+                <Badge key={p} className="bg-slate-100 text-slate-700">{p}</Badge>
               ))}
             </div>
           </CardContent>
@@ -322,80 +334,87 @@ function PentestWizard({ onSubmit }: { onSubmit: (req: PentestRequest) => void }
 
   async function handleSubmit() {
     setSubmitting(true);
-    await new Promise((r) => setTimeout(r, 900));
-    const payload: PentestRequest = {
-      id: uuid(),
-      orgName: data.orgName!, contactName: data.contactName!, email: data.email!,
-      phone: data.phone, scopeSummary: data.scopeSummary || "",
-      targets: (data.targets || []).map((t) => t.trim()).filter(Boolean),
-      pentestType: (data.pentestType || []) as ("web" | "api" | "mobile" | "external-network" | "internal-network")[],
-      withReport: Boolean(data.withReport),
-      compliance: (data.compliance || "none") as Compliance,
-      startDate: data.startDate, ndaUrl: data.ndaUrl, notes: data.notes,
-      createdAt: new Date().toISOString(),
-    };
-    onSubmit(payload);
-    setSubmitting(false);
-    setStep(1);
-    setData({ withReport: true, compliance: "none", pentestType: ["web"] });
+    try {
+      const payload = {
+        orgName: data.orgName!,
+        contactName: data.contactName!,
+        email: data.email!,
+        phone: data.phone || undefined,
+        scopeSummary: data.scopeSummary || "",
+        targets: (data.targets || []).map((t) => String(t).trim()).filter(Boolean),
+        pentestType: (data.pentestType || []) as PentestType[],
+        withReport: Boolean(data.withReport),
+        compliance: (data.compliance || "none") as Compliance,
+        startDate: data.startDate || undefined,
+        ndaUrl: data.ndaUrl || undefined,
+        notes: data.notes || undefined,
+      };
+
+      const r = await fetch("/api/pentest-requests", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j?.error || `submit failed (${r.status})`);
+      }
+
+      const saved: PentestRequest = await r.json();
+      onSubmit(saved);
+
+      setStep(1);
+      setData({ withReport: true, compliance: "none", pentestType: ["web"] });
+    } catch (e: any) {
+      alert(e?.message || "failed to submit");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
-    <Card className="bg-white/5 border-white/10">
+    <Card className="bg-white border border-slate-200">
       <CardHeader>
-        <CardTitle>pentest request</CardTitle>
+        <CardTitle>طلب اختبار اختراق</CardTitle>
       </CardHeader>
       <CardContent>
-        <Stepper step={step} steps={["contact", "scope", "review"]} />
+        <Stepper step={step} steps={["البيانات", "النطاق", "مراجعة"]} />
 
         {step === 1 && (
           <motion.div variants={fade} initial="hidden" animate="show" className="grid sm:grid-cols-2 gap-4 mt-4">
-            <div><Label>organization</Label><Input placeholder="acme inc." value={data.orgName || ""} onChange={(e) => setData({ ...data, orgName: e.target.value })} /></div>
-            <div><Label>contact name</Label><Input placeholder="john doe" value={data.contactName || ""} onChange={(e) => setData({ ...data, contactName: e.target.value })} /></div>
-            <div><Label>email</Label><Input placeholder="security@acme.com" type="email" value={data.email || ""} onChange={(e) => setData({ ...data, email: e.target.value })} /></div>
-            <div><Label>phone (optional)</Label><Input placeholder="+966.." value={data.phone || ""} onChange={(e) => setData({ ...data, phone: e.target.value })} /></div>
+            <div><Label className="text-slate-700">المنظمة/الشركة</Label><Input placeholder="شركة مثال" value={data.orgName || ""} onChange={(e) => setData({ ...data, orgName: e.target.value })} /></div>
+            <div><Label className="text-slate-700">اسم المسؤول</Label><Input placeholder="محمد أحمد" value={data.contactName || ""} onChange={(e) => setData({ ...data, contactName: e.target.value })} /></div>
+            <div><Label className="text-slate-700">البريد الإلكتروني</Label><Input placeholder="security@example.com" type="email" value={data.email || ""} onChange={(e) => setData({ ...data, email: e.target.value })} /></div>
+            <div><Label className="text-slate-700">الهاتف (اختياري)</Label><Input placeholder="+966.." value={data.phone || ""} onChange={(e) => setData({ ...data, phone: e.target.value })} /></div>
           </motion.div>
         )}
 
         {step === 2 && (
           <motion.div variants={fade} initial="hidden" animate="show" className="grid gap-4 mt-4">
-            <div><Label>scope summary</Label><Textarea placeholder="web app (prod + staging), api v2, 3 public ips, 1 ad domain..." value={data.scopeSummary || ""} onChange={(e) => setData({ ...data, scopeSummary: e.target.value })} /></div>
-            <div><Label>targets (one per line — domain, cidr, or bundle id)</Label><Textarea placeholder={"app.acme.com\napi.acme.com\n10.10.0.0/24\ncom.acme.mobile"} value={(data.targets || []).join("\n")} onChange={(e) => setData({ ...data, targets: e.target.value.split("\n") })} /></div>
+            <div><Label className="text-slate-700">ملخص النطاق</Label><Textarea placeholder="تطبيق ويب (إنتاج + تجارب)، API v2، ٣ عناوين IP عامة، دومين AD واحد..." value={data.scopeSummary || ""} onChange={(e) => setData({ ...data, scopeSummary: e.target.value })} /></div>
+            <div><Label className="text-slate-700">الأهداف (سطر لكل هدف — نطاق، CIDR، أو معرف الحزمة)</Label><Textarea placeholder={"app.example.com\napi.example.com\n10.10.0.0/24\ncom.example.mobile"} value={(data.targets || []).join("\n")} onChange={(e) => setData({ ...data, targets: e.target.value.split("\n") })} /></div>
             <div className="grid sm:grid-cols-3 gap-3">
               <div>
-                <Label>pentest type</Label>
+                <Label className="text-slate-700">نوع الاختبار</Label>
                 <Select value={(data.pentestType || [])[0]} onValueChange={(v) => setData({ ...data, pentestType: [v as PentestType] })}>
-                  <SelectTrigger className="bg-white/5 border-white/10"><SelectValue placeholder="select" /></SelectTrigger>
-                  <SelectContent className="bg-zinc-950 border-white/10 text-white">
-                    <SelectItem value="web">web app</SelectItem>
-                    <SelectItem value="api">api</SelectItem>
-                    <SelectItem value="mobile">mobile</SelectItem>
-                    <SelectItem value="external-network">external network</SelectItem>
-                    <SelectItem value="internal-network">internal network</SelectItem>
+                  <SelectTrigger className="bg-white border-slate-200 text-slate-900"><SelectValue placeholder="اختر" /></SelectTrigger>
+                  <SelectContent className="bg-white border-slate-200 text-slate-900">
+                    <SelectItem value="web">تطبيق ويب</SelectItem>
+                    <SelectItem value="api">واجهة (API)</SelectItem>
+                    <SelectItem value="external-network">شبكة خارجية</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
-              <div>
-                <Label>compliance</Label>
-                <Select value={data.compliance} onValueChange={(v) => setData({ ...data, compliance: v as Compliance })}>
-                  <SelectTrigger className="bg-white/5 border-white/10"><SelectValue placeholder="none" /></SelectTrigger>
-                  <SelectContent className="bg-zinc-950 border-white/10 text-white">
-                    <SelectItem value="none">none</SelectItem>
-                    <SelectItem value="iso27001">iso 27001</SelectItem>
-                    <SelectItem value="pci-dss">pci dss</SelectItem>
-                    <SelectItem value="nist">nist 800-53</SelectItem>
-                    <SelectItem value="soc2">soc 2</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
+              <div></div>
               <div className="flex items-center gap-3 mt-6">
                 <Switch checked={Boolean(data.withReport)} onCheckedChange={(v) => setData({ ...data, withReport: v })} />
-                <span className="text-sm text-white/80">full report with remediation</span>
+                <span className="text-sm text-slate-600">تقرير كامل مع المعالجات</span>
               </div>
             </div>
             <div className="grid sm:grid-cols-2 gap-4">
-              <div><Label>desired start date</Label><Input type="date" value={data.startDate || ""} onChange={(e) => setData({ ...data, startDate: e.target.value })} /></div>
-              <div><Label>NDA / doc link (optional)</Label><Input placeholder="https://..." value={data.ndaUrl || ""} onChange={(e) => setData({ ...data, ndaUrl: e.target.value })} /></div>
+              <div><Label className="text-slate-700">تاريخ البدء المرغوب</Label><Input type="date" value={data.startDate || ""} onChange={(e) => setData({ ...data, startDate: e.target.value })} /></div>
+              <div><Label className="text-slate-700">رابط NDA / مستندات / توثيق API (اختياري)</Label><Input placeholder="https://..." value={data.ndaUrl || ""} onChange={(e) => setData({ ...data, ndaUrl: e.target.value })} /></div>
             </div>
           </motion.div>
         )}
@@ -403,14 +422,14 @@ function PentestWizard({ onSubmit }: { onSubmit: (req: PentestRequest) => void }
         {step === 3 && (<motion.div variants={fade} initial="hidden" animate="show" className="mt-4"><ReviewCard data={data} /></motion.div>)}
 
         <div className="mt-6 flex items-center justify-between">
-          <div className="text-xs text-white/50">no live data is sent in this preview.</div>
+          <div className="text-xs text-slate-500"></div>
           <div className="flex gap-2">
-            <Button variant="outline" className="border-white/20" onClick={prev} disabled={step === 1}>back</Button>
+            <Button variant="outline" className="border-slate-200" onClick={prev} disabled={step === 1}>رجوع</Button>
             {step < 3 ? (
-              <Button onClick={next} disabled={!validStep}>continue <ChevronRight className="ml-2 size-4" /></Button>
+              <Button onClick={next} disabled={!validStep}>متابعة <ChevronRight className="mr-2 size-4" /></Button>
             ) : (
               <Button onClick={handleSubmit} disabled={submitting} className="bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">
-                {submitting ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Check className="mr-2 size-4" />} submit request
+                {submitting ? <Loader className="ml-2" /> : <CheckIcon className="ml-2" />} إرسال الطلب
               </Button>
             )}
           </div>
@@ -420,20 +439,23 @@ function PentestWizard({ onSubmit }: { onSubmit: (req: PentestRequest) => void }
   );
 }
 
+function ChevronRight(props: any) { return <svg {...props} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M9 18l6-6-6-6"/></svg>; }
+function CheckIcon(props: any) { return <svg {...props} width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg>; }
+
 function Stepper({ step, steps }: { step: number; steps: string[] }) {
   return (
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-3 justify-end">
       {steps.map((label, idx) => {
         const i = idx + 1;
         const active = i === step;
         const done = i < step;
         return (
           <div key={label} className="flex items-center gap-2">
-            <div className={`size-6 grid place-items-center rounded-full border ${done ? "bg-green-500/20 border-green-500/30" : active ? "bg-blue-500/20 border-blue-500/30" : "bg-white/5 border-white/10"}`}>
-              {done ? <Check className="size-4 text-green-300" /> : i}
+            <div className={`size-6 grid place-items-center rounded-full border ${done ? "bg-green-50 border-green-200" : active ? "bg-blue-50 border-blue-200" : "bg-slate-50 border-slate-200"}`}>
+              {done ? <svg className="size-4 text-green-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg> : i}
             </div>
-            <span className={`text-xs ${active ? "text-white" : "text-white/60"}`}>{label}</span>
-            {i < steps.length && <div className="mx-2 h-px w-8 bg-white/10" />}
+            <span className={`text-xs ${active ? "text-slate-900" : "text-slate-500"}`}>{label}</span>
+            {i < steps.length && <div className="mx-2 h-px w-8 bg-slate-200" />}
           </div>
         );
       })}
@@ -443,22 +465,22 @@ function Stepper({ step, steps }: { step: number; steps: string[] }) {
 
 function ReviewCard({ data }: { data: Partial<PentestRequest> }) {
   return (
-    <Card className="bg-black/30 border-white/10">
-      <CardHeader><CardTitle>review</CardTitle></CardHeader>
-      <CardContent className="text-sm text-white/80 space-y-2">
+    <Card className="bg-slate-50 border border-slate-200">
+      <CardHeader><CardTitle>مراجعة</CardTitle></CardHeader>
+      <CardContent className="text-sm text-slate-600 space-y-2">
         <div className="grid sm:grid-cols-2 gap-4">
-          <div><div className="text-white/50">organization</div><div>{data.orgName || "—"}</div></div>
-          <div><div className="text-white/50">contact</div><div>{data.contactName || "—"} • {data.email || "—"}</div></div>
-          <div><div className="text-white/50">types</div><div className="capitalize">{(data.pentestType || []).join(", ") || "—"}</div></div>
-          <div><div className="text-white/50">compliance</div><div className="uppercase">{data.compliance || "none"}</div></div>
+          <div><div className="text-slate-500">المنظمة</div><div>{data.orgName || "—"}</div></div>
+          <div><div className="text-slate-500">التواصل</div><div>{data.contactName || "—"} • {data.email || "—"}</div></div>
+          <div><div className="text-slate-500">الأنواع</div><div className="capitalize">{(data.pentestType || []).join(", ") || "—"}</div></div>
+          <div><div className="text-slate-500">الامتثال</div><div className="uppercase">{data.compliance || "none"}</div></div>
         </div>
-        <Separator className="my-2 bg-white/10" />
-        <div><div className="text-white/50">scope</div><div className="whitespace-pre-wrap">{data.scopeSummary || "—"}</div></div>
-        <div><div className="text-white/50">targets</div><div className="whitespace-pre-wrap">{(data.targets || []).join("\\n") || "—"}</div></div>
+        <Separator className="my-2 bg-slate-200" />
+        <div><div className="text-slate-500">النطاق</div><div className="whitespace-pre-wrap">{data.scopeSummary || "—"}</div></div>
+        <div><div className="text-slate-500">الأهداف</div><div className="whitespace-pre-wrap">{(data.targets || []).join("\n") || "—"}</div></div>
         <div className="grid sm:grid-cols-3 gap-4">
-          <div><div className="text-white/50">start</div><div>{data.startDate || "tbd"}</div></div>
-          <div><div className="text-white/50">full report</div><div>{data.withReport ? "yes" : "no"}</div></div>
-          <div><div className="text-white/50">nda</div><div className="truncate">{data.ndaUrl || "—"}</div></div>
+          <div><div className="text-slate-500">البدء</div><div>{data.startDate || "لاحقًا"}</div></div>
+          <div><div className="text-slate-500">تقرير كامل</div><div>{data.withReport ? "نعم" : "لا"}</div></div>
+          <div><div className="text-slate-500">NDA</div><div className="truncate">{data.ndaUrl || "—"}</div></div>
         </div>
       </CardContent>
     </Card>
@@ -467,17 +489,17 @@ function ReviewCard({ data }: { data: Partial<PentestRequest> }) {
 
 function NetworkAuditBrief() {
   const items = [
-    { title: "external perimeter", points: ["dns & tls hygiene", "exposed services", "waf & rate limiting", "credential leaks"] },
-    { title: "internal & ad", points: ["misconfig / gpo gaps", "lateral movement paths", "privilege escalation", "hardening map"] },
-    { title: "deliverables", points: ["cvss-scored findings", "executive summary", "attack path graph", "remediation checklist"] },
+    { title: "المحيط الخارجي", points: ["سلامة DNS وTLS", "الخدمات المكشوفة", "WAF وتحديد المعدل", "تسريبات الاعتمادات"] },
+    { title: "الداخلية وActive Directory", points: ["ثغرات الإعدادات/GPO", "مسارات الحركة الجانبية", "تصعيد الصلاحيات", "خريطة التحصين"] },
+    { title: "المخرجات", points: ["نتائج مُقيمة بـCVSS", "ملخص تنفيذي", "رسم مسارات الهجوم", "قائمة معالجة"] },
   ];
   return (
     <div className="grid md:grid-cols-3 gap-4">
       {items.map((it) => (
-        <Card key={it.title} className="bg-white/5 border-white/10">
-          <CardHeader><CardTitle className="capitalize">{it.title}</CardTitle></CardHeader>
+        <Card key={it.title} className="bg-white border border-slate-200">
+          <CardHeader><CardTitle className="capitalize text-right">{it.title}</CardTitle></CardHeader>
           <CardContent>
-            <ul className="list-disc list-inside text-sm text-white/70 space-y-1">
+            <ul className="list-disc list-inside text-sm text-slate-600 space-y-1">
               {it.points.map((p) => (<li key={p}>{p}</li>))}
             </ul>
           </CardContent>
@@ -493,75 +515,75 @@ function PcTweaksIntake({ onSubmit }: { onSubmit: (d: DeviceIntake) => void }) {
 
   async function handleSubmit() {
     setLoading(true);
-    await new Promise((r) => setTimeout(r, 800));
-    onSubmit({
-      id: uuid(),
-      customerName: data.customerName || "",
-      email: data.email || "",
-      deviceType: data.deviceType || "laptop",
-      makeModel: data.makeModel, serial: data.serial,
-      issues: (data.issues || []).filter(Boolean),
-      services: (data.services || []).filter(Boolean),
-      urgent: Boolean(data.urgent),
-      dropOffDate: data.dropOffDate, notes: data.notes,
-      createdAt: new Date().toISOString(),
-    });
-    setLoading(false);
-    setData({ urgent: false, deviceType: "laptop", services: [] });
+    try {
+      const body = {
+        customerName: data.customerName || "",
+        email: data.email || "",
+        deviceType: data.deviceType || "laptop",
+        makeModel: data.makeModel || undefined,
+        serial: data.serial || undefined,
+        issues: (data.issues || []).filter(Boolean),
+        services: (data.services || []).filter(Boolean),
+        urgent: Boolean(data.urgent),
+        dropOffDate: data.dropOffDate || undefined,
+        notes: data.notes || undefined,
+      };
+
+      const r = await fetch("/api/device-intakes", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(body),
+      });
+
+      if (!r.ok) {
+        const j = await r.json().catch(() => ({}));
+        throw new Error(j?.error || `submit failed (${r.status})`);
+      }
+
+      const saved: DeviceIntake = await r.json();
+      onSubmit(saved);
+
+      setData({ urgent: false, deviceType: "laptop", services: [] });
+    } catch (e: any) {
+      alert(e?.message || "failed to submit");
+    } finally {
+      setLoading(false);
+    }
   }
 
-  const allServices = ["thermal repaste","undervolt / power plan","gpu driver clean install","windows debloat","startup & services tune","firmware / bios sanity","dust cleaning","storage health check"];
+  const allServices = ["إعادة المعجون الحراري","تقليل الجهد/خطة الطاقة","تثبيت نظيف لتعريف بطاقة الرسوميات","تقليل خدمات ويندوز","ضبط برامج وخدمات الإقلاع","التأكد من سلامة BIOS/البرنامج الثابت","تنظيف الغبار","فحص صحة التخزين"];
 
   return (
-    <Card className="bg-white/5 border-white/10">
-      <CardHeader><CardTitle>pc tweaks & hardware intake</CardTitle></CardHeader>
+    <Card className="bg-white border border-slate-200">
+      <CardHeader><CardTitle>نموذج تحسينات الحاسوب والأجهزة</CardTitle></CardHeader>
       <CardContent className="space-y-4">
         <div className="grid sm:grid-cols-2 gap-4">
-          <div><Label>name</Label><Input placeholder="your name" value={data.customerName || ""} onChange={(e) => setData({ ...data, customerName: e.target.value })} /></div>
-          <div><Label>email</Label><Input placeholder="you@example.com" value={data.email || ""} onChange={(e) => setData({ ...data, email: e.target.value })} /></div>
+          <div><Label className="text-slate-700">الاسم</Label><Input placeholder="اسمك" value={data.customerName || ""} onChange={(e) => setData({ ...data, customerName: e.target.value })} /></div>
+          <div><Label className="text-slate-700">البريد الإلكتروني</Label><Input placeholder="you@example.com" value={data.email || ""} onChange={(e) => setData({ ...data, email: e.target.value })} /></div>
         </div>
         <div className="grid sm:grid-cols-3 gap-4">
           <div>
-            <Label>device</Label>
+            <Label className="text-slate-700">الجهاز</Label>
             <Select value={data.deviceType} onValueChange={(v) => setData({ ...data, deviceType: v })}>
-              <SelectTrigger className="bg-white/5 border-white/10"><SelectValue /></SelectTrigger>
-              <SelectContent className="bg-zinc-950 border-white/10 text-white">
-                <SelectItem value="laptop">laptop</SelectItem>
-                <SelectItem value="desktop">desktop</SelectItem>
-                <SelectItem value="workstation">workstation</SelectItem>
-                <SelectItem value="other">other</SelectItem>
+              <SelectTrigger className="bg-white border-slate-200 text-slate-900"><SelectValue /></SelectTrigger>
+              <SelectContent className="bg-white border-slate-200 text-slate-900">
+                <SelectItem value="laptop">حاسوب محمول</SelectItem>
+                <SelectItem value="desktop">حاسوب مكتبي</SelectItem>
+                <SelectItem value="other">أخرى</SelectItem>
               </SelectContent>
             </Select>
           </div>
-          <div><Label>make / model</Label><Input placeholder="lenovo legion 5" value={data.makeModel || ""} onChange={(e) => setData({ ...data, makeModel: e.target.value })} /></div>
-          <div><Label>serial (optional)</Label><Input placeholder="sn..." value={data.serial || ""} onChange={(e) => setData({ ...data, serial: e.target.value })} /></div>
+          <div><Label className="text-slate-700">الطراز/الموديل</Label><Input placeholder="Lenovo Legion 5" value={data.makeModel || ""} onChange={(e) => setData({ ...data, makeModel: e.target.value })} /></div>
+          <div><Label className="text-slate-700">الرقم التسلسلي (اختياري)</Label><Input placeholder="SN..." value={data.serial || ""} onChange={(e) => setData({ ...data, serial: e.target.value })} /></div>
         </div>
-        <div><Label>issues (comma separated)</Label><Input placeholder="thermal throttling, slow boot, noisy fan" value={(data.issues || []).join(", ")} onChange={(e) => setData({ ...data, issues: e.target.value.split(",").map((s) => s.trim()) })} /></div>
-        <div>
-          <Label>requested services</Label>
-          <div className="mt-2 flex flex-wrap gap-2">
-            {allServices.map((s) => {
-              const selected = (data.services || []).includes(s);
-              return (
-                <Button key={s} type="button" variant={selected ? "default" : "outline"} className={selected ? "bg-gradient-to-r from-sky-500 to-blue-400 text-black border-none" : "border-white/20"} onClick={() => {
-                  const cur = new Set(data.services || []);
-                  if (cur.has(s)) cur.delete(s); else cur.add(s);
-                  setData({ ...data, services: Array.from(cur) });
-                }}>
-                  {selected && <Check className="mr-2 size-4" />} {s}
-                </Button>
-              );
-            })}
-          </div>
-        </div>
+        <div><Label className="text-slate-700">الأعطال (مفصولة بفاصلة)</Label><Input placeholder="اختناق حراري، بطء الإقلاع، ضجيج المروحة" value={(data.issues || []).join(", ")} onChange={(e) => setData({ ...data, issues: e.target.value.split(",").map((s) => s.trim()) })} /></div>
         <div className="grid sm:grid-cols-3 gap-4">
-          <div className="flex items-center gap-3"><Switch checked={Boolean(data.urgent)} onCheckedChange={(v) => setData({ ...data, urgent: v })} /><span className="text-sm text-white/80">urgent</span></div>
-          <div><Label>drop-off date</Label><Input type="date" value={data.dropOffDate || ""} onChange={(e) => setData({ ...data, dropOffDate: e.target.value })} /></div>
+          <div><Label className="text-slate-700">تاريخ البدء المرغوب</Label><Input type="date" value={data.dropOffDate || ""} onChange={(e) => setData({ ...data, dropOffDate: e.target.value })} /></div>
         </div>
-        <div><Label>notes</Label><Textarea placeholder="any special requests or constraints" value={data.notes || ""} onChange={(e) => setData({ ...data, notes: e.target.value })} /></div>
-        <div className="flex justify-end">
+        <div><Label className="text-slate-700">ملاحظات</Label><Textarea placeholder="أي طلبات خاصة أو قيود" value={data.notes || ""} onChange={(e) => setData({ ...data, notes: e.target.value })} /></div>
+        <div className="flex justify-start">
           <Button onClick={handleSubmit} disabled={loading} className="bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">
-            {loading ? <Loader2 className="mr-2 size-4 animate-spin" /> : <Check className="mr-2 size-4" />} submit intake
+            {loading ? <Loader className="ml-2" /> : <CheckIcon className="ml-2" />} إرسال النموذج
           </Button>
         </div>
       </CardContent>
@@ -571,21 +593,58 @@ function PcTweaksIntake({ onSubmit }: { onSubmit: (d: DeviceIntake) => void }) {
 
 function PricingCards() {
   const tiers = [
-    { name: "Starter Pentest", price: "$2,950", badge: "best for small apps", features: ["up to 3 targets", "authenticated & unauthenticated", "10 findings remediated", "executive summary"] },
-    { name: "Network Audit", price: "$3,750", badge: "per site / vpc", features: ["external + internal sample", "ad review", "hardening checklist", "attack path graph"] },
-    { name: "PC Boost", price: "$149", badge: "per device", features: ["thermal & power tune", "driver cleanup", "windows debloat", "30-day support"] },
+    {
+      name: "الأساسي",
+      price: "3000 ر.س",
+      badge: "سنوياً",
+      features: [
+        "سعة تخزين سحابي 200 جيجابايت",
+        "حماية أمن سيبراني أساسية",
+        "نسخ احتياطي أسبوعي",
+        "دعم عبر البريد الإلكتروني",
+        "ملاحظة : اذا كنت تريد خدمة منفصلة مختلفة عن الباقات يرجى التواصل معنا"
+      ]
+    },
+    {
+      name: "برو",
+      price: "6999 ر.س",
+      badge: "سنوياً",
+      features: [
+        "سعة تخزين سحابي 1000 جيجابايت",
+        "حماية متقدمة + فحوصات أمنية دورية",
+        "نسخ احتياطي يومي",
+        "صيانة أجهزة سطح المكتب",
+        "اختبار اختراق خارجي أساسي",
+        "دعم 24 ساعة",
+        "ملاحظة : اذا كنت تريد خدمة منفصلة مختلفة عن الباقات يرجى التواصل معنا"
+      ]
+    },
+    {
+      name: "بريميوم",
+      price: "9499 ر.س",
+      badge: "سنوياً",
+      features: [
+        "سعة تخزين 2000 جيجابايت + أرشفة ذكية",
+        "حزمة أمن سيبراني كاملة مع مراقبة يومية",
+        "اختبارات اختراق شاملة (صندوق أسود/رمادي/أبيض)",
+        "صيانة كاملة للأجهزة والشبكات",
+        "تقارير أمنية شهرية",
+        "دعم مخصص 24/7",
+        "ملاحظة : اذا كنت تريد خدمة منفصلة مختلفة عن الباقات يرجى التواصل معنا"
+      ]
+    }
   ];
   return (
     <div id="pricing" className="grid gap-4 md:grid-cols-3">
       {tiers.map((t) => (
-        <Card key={t.name} className="bg-white/5 border-white/10">
-          <CardHeader><CardTitle className="flex items-center justify-between"><span>{t.name}</span><Badge className="bg-red-500/20 text-red-300">{t.badge}</Badge></CardTitle></CardHeader>
-          <CardContent className="text-sm text-white/80">
-            <div className="text-3xl font-semibold text-white">{t.price}</div>
+        <Card key={t.name} className="bg-white border border-slate-200">
+          <CardHeader><CardTitle className="flex items-center justify-between"><span>{t.name}</span><Badge className="bg-red-100 text-red-700">{t.badge}</Badge></CardTitle></CardHeader>
+          <CardContent className="text-sm text-slate-600">
+            <div className="text-3xl font-semibold text-slate-900">{t.price}</div>
             <ul className="mt-3 space-y-1">
-              {t.features.map((f) => (<li key={f} className="flex items-center gap-2"><Check className="size-4 text-green-300" /> {f}</li>))}
+              {t.features.map((f) => (<li key={f} className="flex items-center gap-2 justify-end"><svg className="size-4 text-green-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6L9 17l-5-5"/></svg> {f}</li>))}
             </ul>
-            <Button className="mt-4 w-full bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">Select</Button>
+            <Button className="mt-4 w-full bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">اختيار</Button>
           </CardContent>
         </Card>
       ))}
@@ -595,16 +654,16 @@ function PricingCards() {
 
 function WhyUs() {
   const items = [
-    { icon: <GaugeCircle className="size-5" />, title: "engineering-first", desc: "we test like attackers and write like engineers — reproductions, patches, and diffs." },
-    { icon: <ListChecks className="size-5" />, title: "report-driven", desc: "cvss-scored findings with remediation checklists and retest round included." },
-    { icon: <Lock className="size-5" />, title: "privacy-centric", desc: "nda by default. data minimization and zero-knowledge handling for client artifacts." },
+    { icon: <GaugeCircle className="size-5 text-slate-900" />, title: "الهندسة أولًا", desc: "نختبر كالمهاجمين ونكتب كالمهندسين — خطوات إعادة الإنتاج، التصحيحات، والفروقات." },
+    { icon: <ListChecks className="size-5 text-slate-900" />, title: "تقارير مدفوعة بالنتائج", desc: "تصنيف CVSS مع قوائم معالجة وجولة إعادة اختبار مضمنة." },
+    { icon: <Lock className="size-5 text-slate-900" />, title: "الخصوصية أولًا", desc: "اتفاقية عدم إفشاء افتراضيًا. تقليل البيانات والتعامل بصفر معرفة مع ملفات العميل." },
   ];
   return (
     <div className="grid md:grid-cols-3 gap-4">
       {items.map((it) => (
-        <Card key={it.title} className="bg-white/5 border-white/10">
-          <CardHeader><CardTitle className="flex items-center gap-2">{it.icon} {it.title}</CardTitle></CardHeader>
-          <CardContent className="text-sm text-white/80">{it.desc}</CardContent>
+        <Card key={it.title} className="bg-white border border-slate-200 text-slate-900">
+          <CardHeader><CardTitle className="flex items-center gap-2 justify-end">{it.title}{it.icon}</CardTitle></CardHeader>
+          <CardContent className="text-sm text-slate-600 text-right">{it.desc}</CardContent>
         </Card>
       ))}
     </div>
@@ -613,79 +672,42 @@ function WhyUs() {
 
 function Faq() {
   const items = [
-    { q: "do you do black-box and gray-box?", a: "yes. we prefer gray-box to maximize coverage while reflecting real risks." },
-    { q: "what do we get after a pentest?", a: "a technical report with executive summary, severity & cvss, steps to reproduce, and fixes." },
-    { q: "is pc tweaking safe?", a: "we keep within vendor specs, test thermals, and keep reversible changes. we avoid risky bios mods by default." },
+    { q: "هل تقدّمون اختبارات صندوق أسود/رمادي/أبيض؟", a: "نعم. لدينا خبرة بجميع الأنواع مع تحقيق تغطية عالية وتمثيل المخاطر الواقعية." },
+    { q: "ماذا سنحصل بعد اختبار الاختراق؟", a: "تقرير تقني مع ملخص تنفيذي، شدة وثقل حسب CVSS، خطوات إعادة الإنتاج، والحلول." },
+    { q: "هل تحسينات الحاسوب آمنة؟", a: "نلتزم بمواصفات المصنّع، نختبر الحرارات، ونحافظ على تغييرات قابلة للرجوع. نتجنب تعديلات BIOS الخطرة افتراضيًا." },
   ];
 
   return (
     <section id="faq" className="w-full">
-    <Accordion type="single" collapsible className="w-full">
-      {items.map((it, i) => (
-        <AccordionItem key={i} value={`item-${i}`} className="border-white/10">
-          <AccordionTrigger className="text-left">{it.q}</AccordionTrigger>
-          <AccordionContent className="text-white/80">{it.a}</AccordionContent>
-        </AccordionItem>
-      ))}
-    </Accordion>
+      <Accordion type="single" collapsible className="w-full">
+        {items.map((it, i) => (
+          <AccordionItem key={i} value={`item-${i}`} className="border-slate-200">
+            <AccordionTrigger className="text-right">{it.q}</AccordionTrigger>
+            <AccordionContent className="text-slate-600 text-right">{it.a}</AccordionContent>
+          </AccordionItem>
+        ))}
+      </Accordion>
     </section>
   );
 }
 
-function Inbox({ pentests, devices }: { pentests: PentestRequest[]; devices: DeviceIntake[] }) {
+function ContactUs() {
   return (
-    <div id="inbox" className="grid lg:grid-cols-2 gap-4">
-      <Card className="bg-white/5 border-white/10">
-        <CardHeader><CardTitle className="flex items-center gap-2"><ShieldCheck className="size-5" /> pentest requests</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          {pentests.length === 0 && <div className="text-sm text-white/60">no requests yet.</div>}
-          {pentests.map((p) => (
-            <div key={p.id} className="rounded-lg border border-white/10 p-3">
-              <div className="text-sm text-white/90 font-medium">{p.orgName} — {p.contactName} ({p.email})</div>
-              <div className="text-xs text-white/60">{new Date(p.createdAt).toLocaleString()}</div>
-              <div className="mt-2 text-sm text-white/80 capitalize">types: {p.pentestType.join(", ")}</div>
-              <div className="text-xs text-white/60 truncate">targets: {p.targets.join(", ")}</div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-
-      <Card className="bg-white/5 border-white/10">
-        <CardHeader><CardTitle className="flex items-center gap-2"><Cpu className="size-5" /> device intakes</CardTitle></CardHeader>
-        <CardContent className="space-y-3">
-          {devices.length === 0 && <div className="text-sm text-white/60">no devices yet.</div>}
-          {devices.map((d) => (
-            <div key={d.id} className="rounded-lg border border-white/10 p-3">
-              <div className="text-sm text-white/90 font-medium">{d.customerName} — {d.deviceType}</div>
-              <div className="text-xs text-white/60">{new Date(d.createdAt).toLocaleString()}</div>
-              <div className="mt-2 text-sm text-white/80">services: {d.services.join(", ") || "—"}</div>
-              <div className="text-xs text-white/60 truncate">issues: {d.issues.join(", ") || "—"}</div>
-            </div>
-          ))}
-        </CardContent>
-      </Card>
-    </div>
-  );
-}
-
-function ContactBlock() {
-  return (
-    <Card id="contact" className="bg-white/5 border-white/10">
-      <CardHeader><CardTitle>contact</CardTitle></CardHeader>
-      <CardContent className="grid md:grid-cols-3 gap-6 items-start">
-        <div className="space-y-3 text-white/80">
-          <div className="flex items-center gap-2"><Mail className="size-4 text-sky-300" /> hello@tweakbit.sa</div>
-          <div className="flex items-center gap-2"><Phone className="size-4 text-sky-300" /> +966 5X XXX XXXX</div>
-          <div className="flex items-center gap-2"><Building2 className="size-4 text-sky-300" /> Jeddah / Riyadh</div>
-          <div className="flex items-center gap-2"><Globe className="size-4 text-sky-300" /> tweakbit.sa</div>
-        </div>
-        <div className="md:col-span-2">
-          <div className="grid sm:grid-cols-2 gap-4">
-            <div><Label>name</Label><Input placeholder="your name" /></div>
-            <div><Label>email</Label><Input placeholder="you@example.com" /></div>
-            <div className="sm:col-span-2"><Label>message</Label><Textarea placeholder="tell us what you need" /></div>
-          </div>
-          <Button className="mt-4 bg-gradient-to-r from-sky-500 to-blue-400 text-black font-semibold">send message</Button>
+    <Card className="bg-white border border-slate-200">
+      <CardContent className="py-6">
+        <div className="grid sm:grid-cols-3 gap-4 text-slate-700">
+          <a href="mailto:reply@tweak-bit.com" className="flex items-center justify-end gap-2">
+            <span>reply@tweak-bit.com</span>
+            <Mail className="size-5" />
+          </a>
+          <a href="https://www.instagram.com/tweakbit/" target="_blank" rel="noopener noreferrer" className="flex items-center justify-end gap-2">
+            <span>tweakbit</span>
+            <Instagram className="size-5" />
+          </a>
+          <a href="tel:+966569895468" className="flex items-center justify-end gap-2">
+            <span>+966569895468</span>
+            <Phone className="size-5" />
+          </a>
         </div>
       </CardContent>
     </Card>
@@ -694,11 +716,11 @@ function ContactBlock() {
 
 function Footer() {
   return (
-    <footer className="border-t border-white/10 mt-16 py-8 text-center text-xs text-white/60">
+    <footer className="border-t border-slate-200 mt-16 py-8 text-center text-xs text-slate-500">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4">
-          <div className="flex items-center gap-2"><Lock className="size-4" /><span>BOOST | SECURE | TWEAK</span></div>
-          <div className="opacity-70">© {new Date().getFullYear()} TweakBit — all rights reserved.</div>
+          <div className="flex items-center gap-2"><Lock className="size-4" /><span>تعزيز | حماية | تحسين</span></div>
+          <div className="opacity-70">© {new Date().getFullYear()} TweakBit — جميع الحقوق محفوظة.</div>
           <div className="flex items-center gap-3"><Github className="size-4" /><CreditCard className="size-4" /><Calendar className="size-4" /></div>
         </div>
       </div>

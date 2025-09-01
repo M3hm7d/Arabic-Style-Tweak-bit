@@ -1,0 +1,77 @@
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum PentestType {
+  web
+  api
+  mobile
+  external_network
+  internal_network
+}
+
+enum Compliance {
+  none
+  iso27001
+  pci_dss
+  nist
+  soc2
+}
+
+model User {
+  id               String   @id @default(cuid())
+  email            String   @unique
+  name             String?
+  password         String
+  role             Role     @default(CLIENT)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+  pentestRequests  PentestRequest[]
+  deviceIntakes    DeviceIntake[]
+}
+
+model PentestRequest {
+  id           String       @id @default(cuid())
+  orgName      String
+  contactName  String
+  email        String
+  phone        String?
+  scopeSummary String
+  targets      Json          // ← was String[]
+  pentestType  Json          // ← was PentestType[]
+  withReport   Boolean
+  compliance   Compliance
+  startDate    String?
+  ndaUrl       String?
+  notes        String?
+  createdAt    DateTime     @default(now())
+  userId       String?
+  user         User?        @relation(fields: [userId], references: [id])
+}
+
+model DeviceIntake {
+  id           String   @id @default(cuid())
+  customerName String
+  email        String
+  deviceType   String
+  makeModel    String?
+  serial       String?
+  issues       Json      // ← was String[]
+  services     Json      // ← was String[]
+  urgent       Boolean
+  dropOffDate  String?
+  notes        String?
+  createdAt    DateTime @default(now())
+  userId       String?
+  user         User?    @relation(fields: [userId], references: [id])
+}
